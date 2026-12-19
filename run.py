@@ -239,6 +239,8 @@ def run(shapes, grids, V, field, T, t_tab, out, view, exact, image=None, extent=
                         os.path.join(out, f"{shapes.name}_snapshots_bw.png"), view)
     G.animation(gd, {t: disp_sols[t] for t in gif_t}, os.path.join(out, "motion_bw.gif"),
                 view, bw=True)
+    G.animation_levelset(gd, {t: disp_sols[t] for t in gif_t},
+                         os.path.join(out, "motion_levelset.gif"), view, cutoff)
     print(f"\nУсе збережено в {out}")
 
 

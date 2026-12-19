@@ -22,10 +22,10 @@ TITLE_EXACT = {"L1": r"$E_1=\dfrac{1}{R^*|B_h|}\sum_{B_h}|\varphi-\varphi^*|$",
                "Linf": r"$E_\infty=\dfrac{1}{R^*}\max_{B_h}|\varphi-\varphi^*|$",
                "Eint": r"$E_\Gamma=\dfrac{|\Omega_h\,\triangle\,\Omega^*|}{|\Gamma^*|\,R^*}$",
                "H": r"$E_{\Gamma,\max}=\dfrac{\mathrm{dist}_H(\Gamma_h,\Gamma^*)}{R^*}$"}
-TITLE_SELF = {"L1": r"$D_1=\dfrac{1}{R\,|B_h|}\sum_{B_h}|\varphi_h-\varphi_{h/2}|$",
-              "Linf": r"$D_\infty=\dfrac{1}{R}\max_{B_h}|\varphi_h-\varphi_{h/2}|$",
-              "Eint": r"$D_\Gamma=\dfrac{|\Omega_h\,\triangle\,\Omega_{h/2}|}{|\Gamma_{h/2}|\,R}$",
-              "H": r"$D_{\Gamma,\max}=\dfrac{\mathrm{dist}_H(\Gamma_h,\Gamma_{h/2})}{R}$"}
+TITLE_SELF = {"L1": r"$\widetilde E_1=\dfrac{1}{R\,|B_h|}\sum_{B_h}|\varphi_h-\varphi_{h/2}|$",
+              "Linf": r"$\widetilde E_\infty=\dfrac{1}{R}\max_{B_h}|\varphi_h-\varphi_{h/2}|$",
+              "Eint": r"$\widetilde E_\Gamma=\dfrac{|\Omega_h\,\triangle\,\Omega_{h/2}|}{|\Gamma_{h/2}|\,R}$",
+              "H": r"$\widetilde E_{\Gamma,\max}=\dfrac{\mathrm{dist}_H(\Gamma_h,\Gamma_{h/2})}{R}$"}
 
 plt.rcParams.update({
     "figure.facecolor": SURF, "axes.facecolor": SURF, "savefig.facecolor": SURF,
@@ -219,4 +219,32 @@ def animation(grid, sols, path, view, image=None, extent=None, fps=8, bw=False):
         ax.grid(False)
 
     FuncAnimation(fig, draw, frames=len(ts)).save(path, writer=PillowWriter(fps=fps))
+    plt.close(fig)
+
+
+def animation_levelset(grid, sols, path, view, clim, fps=8):
+    """Кольорова анімація: функція рівня phi (та сама шкала, що й у plot_levelset_maps)
+    і нульовий рівень - границя області - чорною лінією."""
+    ts = list(sols)
+    aspect = (view[3] - view[1]) / (view[2] - view[0])
+    fig, ax = plt.subplots(figsize=(7.6, 6.4 * aspect + 0.6))
+    im = ax.imshow(sols[ts[0]], origin="lower", extent=grid.extent, cmap=CMAP_PHI,
+                   vmin=-clim, vmax=clim)
+    _frame(ax, view); ax.grid(False)
+    fig.colorbar(im, ax=ax, shrink=0.85, label=r"$\varphi$")
+    lines = []
+
+    def draw(k):
+        phi = sols[ts[k]]
+        im.set_data(phi)
+        for ln in lines:
+            ln.remove()
+        lines.clear()
+        for c in contours_xy(phi, grid):
+            lines.extend(ax.plot(c[:, 0], c[:, 1], color=INK, lw=1.2))
+        _, M = components(phi)
+        ax.set_title(f"t = {ts[k]:.3f}:  {M} обл.", loc="left")
+        return [im, *lines]
+
+    FuncAnimation(fig, draw, frames=len(ts)).save(path, writer=PillowWriter(fps=fps), dpi=110)
     plt.close(fig)
